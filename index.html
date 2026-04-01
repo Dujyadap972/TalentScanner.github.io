@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Color</title>
+
+<style>
+body{
+  font-family: 'Segoe UI', sans-serif;
+  background:#f3f6fb;
+  text-align:center;
+  margin:0;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  margin:20px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+button{
+  width:90%;
+  padding:15px;
+  margin:10px;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+}
+
+.left{background:#dbeafe;}
+.right{background:#fef3c7;}
+
+.result-card{
+  background:white;
+  padding:25px;
+  margin:20px;
+  border-radius:15px;
+  text-align:left;
+  line-height:1.8;
+}
+
+.result-header{
+  font-size:20px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.section{margin-bottom:15px;}
+.section-title{font-weight:bold;margin-bottom:5px;}
+
+ul{padding-left:20px;margin:0;}
+
+ul {
+  list-style: none;   /* ❌ เอาจุดออก */
+  padding-left: 0;    /* ❌ เอาระยะเยื้องออก */
+}
+
+li{margin-bottom:6px;}
+
+
+.info-box{
+  background:white;
+  padding:20px;
+  margin:20px;
+  border-radius:15px;
+  text-align:left;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.cover-img{
+  width:100%;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+
+.info-box h3{
+  margin-top:10px;
+}
+
+.info-box ul{
+  padding-left:20px;
+}
+
+.center-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.responsive-img {
+  width: 100%;        /* เต็มพื้นที่ */
+  max-width: 420px;   /* ไม่ใหญ่เกินบนคอม */
+  height: auto;       /* ไม่บิด */
+  border-radius: 16px;
+  display: block;
+  margin: 20px auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>🎮 Talent Scan</h2>
+
+<div class="info-box">
+
+  
+   <div class="center-wrapper">
+  <img src="cover.png" class="responsive-img">
+  </div>
+
+  <h3>🔍 TALENT SCAN คืออะไร?</h3>
+
+  <p>
+  	แบบประเมินนี้พัฒนาขึ้นเพื่อช่วยให้คุณเข้าใจ “สไตล์การทำงานและบุคลิกภาพ”
+             ผ่านการผสมผสานของแนวคิดด้านจิตวิทยาและพฤติกรรมมนุษย์
+  </p>
+
+  <h4>🎯 วิธีการประเมิน</h4>
+  <ul>
+    <li>1 เลือกข้อความที่อธิบายความเป็นตัวคุณได้อย่างน้อย 51 %</li>
+    <li>2 เลือกคำตอบที่เป็นความรู้สึกแรกของตัวเองมักจะถูกต้องเสมอ</li>
+    <li>3 เพื่อให้ได้คำตอบที่เชื่อถือได้ ควรทำจิตใจให้ผ่อนคลาย และตอบอย่างรวดเร็ว</li>
+  </ul>
+
+  <button onclick="toggleInfo()">📖 ซ่อน / แสดงรายละเอียด</button>
+
+</div>
+
+<div id="start">
+<input id="name" placeholder="ชื่อเล่น"><br><br>
+<input id="dept" placeholder="ฝ่ายงาน"><br><br>
+<button onclick="start()">เริ่ม</button>
+</div>
+
+<div id="game" style="display:none;">
+<div class="card">
+<h3 id="q"></h3>
+<button class="left" onclick="answer('L')" id="L"></button>
+<button class="right" onclick="answer('R')" id="R"></button>
+<p id="count"></p>
+</div>
+</div>
+
+<div id="result" style="display:none;">
+<h2 id="title"></h2>
+<p id="desc"></p>
+</div>
+
+<script>
+
+const API="https://script.google.com/macros/s/AKfycbw2iH3Aza7_PDVQ8ATrLyAHdFxZBgKBrOCZoVDNhwjAvpyP1M_NYZgANJ1Gbe0yyRal/exec";
+
+const questions=[
+["สนใจในสิ่งที่จับต้องได้ เป็นรูปธรรม","สนใจในแนวคิดที่เป็นนามธรรม","A","B"],
+["มักให้ความสำคัญกับความแน่นอน","มักให้ความสำคัญกับความเข้าใจอย่างลึกซึ้ง","A","B"],
+["มักให้ความสำคัญกับสิ่งที่นำมาใช้ประโยชน์ได้","มักให้ความสำคัญกับความคิดสร้างสรรค์","A","B"],
+["เชื่อว่าสภาพความจริงเป็นสิ่งสำคัญ","เชื่อว่าจินตนาการเป็นสิ่งสำคัญ","A","B"],
+["ชอบการวิจารณ์อย่างตรงวัตถุประสงค์","ชอบมองหาแง่มุมที่ดีของคนอื่น","C","D"],
+["มักจะตั้งข้อสงสัยไว้ก่อน","มักจะเห็นด้วยไว้ก่อน","C","D"],
+["มองว่าตัวเองเป็นคนที่ไม่ใช้ความรู้สึกเป็นพื้นฐาน","มองว่าตัวเองเป็นคนที่ใช้ความรู้สึกเป็นพื้นฐาน","C","D"],
+["มองว่าตัวเองเป็นคนสุขุมเยือกเย็น","มองว่าตัวเองเป็นคนอบอุ่น","C","D"],
+["ฉันมักจะทำงานเสร็จก่อนกำหนด","ฉันมักจะทำงานเสร็จในนาทีสุดท้าย","E","F"],
+["ชอบความมีแบบแผนการกับการทำงานทีละเรื่อง","ชอบงานหลากหลายและทำหลายอย่างไปพร้อมกัน","E","F"],
+["ชอบใช้วิธีการดำเนินงานแบบเป็นขั้นตอนชัดเจน","ชอบใช้วิธีการทำงานที่กว้างๆ ไม่มีโครงสร้างชัดเจน","E","F"],
+["รู้สึกว่าระเบียบและกฎเกณฑ์เป็นสิ่งที่จำเป็น","มักจะไม่ชอบระเบียบและกฎเกณฑ์","E","F"],
+["เน้นการปฏิบัติ","ชอบการสนทนาที่ต้องใช้สติปัญญาเป็นนามธรรม","A","B"],
+["ให้ความสำคัญกับขั้นตอนกระบวนการ","มักจะให้ความสำคัญกับภูมิปัญญา","A","B"],
+["ชอบประสบการณ์ตรง","ชอบคุณค่าของแนวความคิด","A","B"],
+["ชอบการโต้แย้งที่เต็มไปด้วยความสมเหตุสมผล","เชื่อว่าการประนีประนอมดีกว่าความขัดแย้ง","C","D"],
+["ไม่ลำเอียง ไม่ใช้ความรู้สึกส่วนตัว","ชอบสร้างความเห็นสอดคล้องของคนส่วนใหญ่","C","D"],
+["ใช้ข้อมูล การวิเคราะห์ และเหตุผลในการตัดสินใจ","เห็นคุณค่าของความเห็นใจในเพื่อนมนุษย์","C","D"],
+["ชอบทำงานตามตารางเวลาที่กำหนด","ชอบทำงานตามสถานการณ์ที่เกิดขึ้น","E","F"],
+["มักปฏิบัติตามตารางกิจกรรมประจำวัน","ชอบอิสระในการตัดสินใจว่าจะทำอะไรและเมื่อไหร่","E","F"],
+["มักวางแผนการกระทำไว้ล่วงหน้า","มักดำเนินชีวิตไปตามสถานการณ์และเผื่อทางเลือก","E","F"],
+["ชอบการแนะนำที่เฉพาะเจาะจง","ยินดีในการคิดค้นหลักการใหม่ ๆ","A","B"],
+["ชอบวิธีการทำงานที่รู้กันดีว่ามีประสิทธิภาพ","ชอบพยายามคิดหาแนวทางการทำงานใหม่ๆ","A","B"],
+["รู้สึกสบายใจที่ปฏิบัติสอดคล้องกับหมู่คณะ","ไม่ชอบการทำซ้ำหรือทำเหมือนคนอื่น","A","B"],
+["ชอบโครงการที่มีผลงานจับต้องได้","ชอบโครงการที่ได้พิสูจน์ความคิดใหม่ๆ","A","B"],
+["ยึดหลักเหตุผล","เห็นอกเห็นใจ","C","D"],
+["ใส่ใจในความเสมอภาคยุติธรรม","ใส่ใจในความต้องการที่แตกต่างของแต่ละคน","C","D"],
+["ปฏิบัติต่อทุกคนเท่าเทียมกัน","ปฏิบัติต่อคนแตกต่างกันตามลักษณะของแต่ละคน","C","D"],
+["ชอบเหตุผล","ชอบความกลมเกลียว","C","D"],
+["มักวางแผนรายละเอียดก่อนเริ่มลงมือทำ","มักรับมือกับปัญหาตามที่เกิดขึ้น","E","F"],
+["ชอบจัดเรียงเนื้อหาไว้เป็นลำดับ","ชอบจัดเรียงเนื้อหาไว้คร่าวๆ ไม่ค่อยเป็นระเบียบ","E","F"],
+["ชอบสร้างรายการสิ่งที่ต้องทำไว้เสมอๆ","ชอบทำไปวางแผนไปอยู่บ่อยๆ","E","F"],
+["ที่ทำงานของฉันเป็นระเบียบเรียบร้อย","ที่ทำงานรกรุงรัง เต็มไปด้วยแฟ้มงานและเอกสาร","E","F"],
+["ชอบพบปะเพื่อนใหม่ๆ","ชอบอยู่คนเดียว หรืออยู่กับคนสนิท","J","K"],
+["มักใช้เวลาอย่างมีชีวิตชีวาและมีพลังร่วมกับคนอื่นๆ","ชอบเวลาที่เงียบสงบ ได้ครุ่นคิดพิจารณาตามลำพัง","J","K"],
+["ฉันมักเป็นผู้เริ่มการสนทนาในงานสังคม","ฉันมักรอให้ผู้อื่นเปิดการสนทนาก่อน","J","K"],
+["มักจะพูดในสิ่งที่คิด","มักจะเก็บความคิดไว้กับตัวเอง ไม่พูดออกมา","J","K"],
+["ชอบเรียนรู้โดยการลงมือทำ ลองผิดลองถูก","ชอบเรียนรู้โดยการใช้ปัญญาพิจารณา","J","K"]
+];
+
+let score={A:0,B:0,C:0,D:0,E:0,F:0,J:0,K:0};
+let i=0;
+
+function start(){
+ document.getElementById("start").style.display="none";
+ document.getElementById("game").style.display="block";
+ show();
+}
+
+function show(){
+ let q=questions[i];
+ document.getElementById("q").innerText="คุณเป็นแบบไหนมากกว่า?";
+ document.getElementById("L").innerText=q[0];
+ document.getElementById("R").innerText=q[1];
+ document.getElementById("count").innerText=(i+1)+"/38";
+}
+
+function answer(side){
+ let q=questions[i];
+ let key = side==="L"?q[2]:q[3];
+ score[key]++;
+ i++;
+ if(i<38) show();
+ else finish();
+}
+
+function finish(){
+
+ // 🔥 STEP 1 LOGIC
+ let color="";
+ if(score.A>score.B && score.E>score.F) color="GREEN";
+ else if(score.A>score.B && score.F>score.E) color="RED";
+ else if(score.B>score.A && score.C>score.D) color="BLUE";
+ else color="YELLOW";
+
+ // 🔥 STEP 2 LOGIC (คุณปรับเองได้ตรงนี้)
+ let result="";
+
+ if(color==="GREEN" && score.C>score.D && score.J>score.K) result="Green + Blue + Extrovert";
+ else if(color==="GREEN" && score.C>score.D && score.K>score.J) result="Green + Blue + Introvert";
+ else if(color==="GREEN" && score.D>score.C && score.J>score.K) result="Green + Yellow + Extrovert";
+ else if(color==="GREEN" && score.D>score.C && score.K>score.J) result="Green + Yellow + Introvert";
+
+ else if(color==="RED" && score.C>score.D && score.J>score.K) result="Red + Blue + Extrovert";
+ else if(color==="RED" && score.C>score.D && score.K>score.J) result="Red + Blue + Introvert";
+ else if(color==="RED" && score.D>score.C && score.J>score.K) result="Red + Yellow + Extrovert";
+ else if(color==="RED" && score.D>score.C && score.K>score.J) result="Red + Yellow + Introvert";
+
+ else if(color==="BLUE" && score.E>score.F && score.J>score.K) result="Blue + Green + Extrovert";
+ else if(color==="BLUE" && score.E>score.F && score.K>score.J) result="Blue + Green + Introvert";
+ else if(color==="BLUE" && score.F>score.E && score.J>score.K) result="Blue + Red + Extrovert";
+ else if(color==="BLUE" && score.F>score.E && score.K>score.J) result="Blue + Red + Introvert";
+
+ else if(color==="YELLOW" && score.E>score.F && score.J>score.K) result="Yellow + Green + Extrovert";
+ else if(color==="YELLOW" && score.E>score.F && score.K>score.J) result="Yellow + Green + Introvert";
+ else if(color==="YELLOW" && score.F>score.E && score.J>score.K) result="Yellow + Red + Extrovert";
+ else if(color==="YELLOW" && score.F>score.E && score.K>score.J) result="Yellow + Red + Introvert";
+
+ document.getElementById("game").style.display="none";
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").innerHTML = getResultText(result);
+
+ fetch(API,{
+  method:"POST",
+  body:JSON.stringify({
+   name:document.getElementById("name").value,
+   dept:document.getElementById("dept").value,
+   score:score,
+   result:result,
+   device:/Mobi/.test(navigator.userAgent)?"mobile":"desktop"
+  })
+ });
+}
+
+
+function getResultText(r){
+
+const map = {
+
+"Green + Blue + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#22c55e;">
+    🟢🔵 🌟  Extrovert  
+    <br>
+	A☆1 GREEN BLUE Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢 พรสวรรค์ของคนสีเขียว</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักทำ – Systematic</div>
+    <div style="color:#666; font-size:14px;">(46% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ เป็นระบบ</div>
+    <ul>
+      <li>• ชอบระบบขั้นการบังคับบัญชา กฎ และระเบียบ เคารพสายการบังคับบัญชา</li>
+      <li>• ให้ความสำคัญกับประเพณีนิยม และแนวปฏิบัติที่ถ่ายทอดกันมา</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ เป็นไปได้จริง</div>
+    <ul>
+      <li>• ให้ความสำคัญกับขั้นตอนการปฏิบัติ สิ่งที่เคยทำมา</li>
+      <li>• มีประสิทธิภาพมากในการกำหนดรายละเอียด วางแผนการทำงานขั้นต่อไป</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความรับผิดชอบ</div>
+    <ul>
+      <li>• ให้ความสำคัญภาระหน้าที่ ระมัดระวังกับสิ่งที่ควรทำ มีจรรยาบรรณในการทำงานเป็นเยี่ยม</li>
+      <li>• ติดตามทำงานจนสำเร็จ และเกณฑ์คนอื่นๆเข้าร่วมทำจนสำเร็จและบรรลุผลที่ชัดเจนเป็นรูปธรรม</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢🔵 จุดเด่นของคนสีเขียวน้ำเงิน 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเขียวน้ำเงิน แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Enforcer ผู้ผลักดัน</div>
+    <ul>
+      <li>1 ให้ความสำคัญภาระหน้าที่ ระมัดระวังกับสิ่งที่ควรทำ มีจรรยาบรรณในการทำงานเป็นเยี่ยม</li>
+      <li>2 นิยมความมีประสิทธิภาพ ธรรมเนียมปฏิบัติ ความแม่นยำ คาดการณ์ได้ และระบบโครงสร้างที่ชัดเจน</li>
+      <li>3 การบรรลุเป้าหมายตามเวลาและภายใต้งบประมาณที่กำหนดคือแรงผลักดันของคุณ รับผิดชอบสูง</li> 
+      <li>4 มุ่งทำงานให้สำเร็จไม่ว่าจะเหนื่อยยากลำบากเพียงไหน</li> 
+    </ul>
+  </div>	
+
+</div>
+`,
+
+"Green + Blue + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#22c55e;">
+    🟢  Green Personality
+    <br>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢 คุณคือ นักทำ – Systematic</div>
+    <div style="color:#666; font-size:14px;">(46% of population)</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢 พรสวรรค์ของคนสีเขียว</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ เป็นระบบ</div>
+    <ul>
+      <li>• ชอบระบบขั้นการบังคับบัญชา กฎ และระเบียบ เคารพสายการบังคับบัญชา</li>
+      <li>• ให้ความสำคัญกับประเพณีนิยม และแนวปฏิบัติที่ถ่ายทอดกันมา</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ เป็นไปได้จริง</div>
+    <ul>
+      <li>• ให้ความสำคัญกับขั้นตอนการปฏิบัติ สิ่งที่เคยทำมา</li>
+      <li>• มีประสิทธิภาพมากในการกำหนดรายละเอียด วางแผนการทำงานขั้นต่อไป</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความรับผิดชอบ</div>
+    <ul>
+      <li>• ให้ความสำคัญภาระหน้าที่ ระมัดระวังกับสิ่งที่ควรทำ มีจรรยาบรรณในการทำงานเป็นเยี่ยม</li>
+      <li>• ติดตามทำงานจนสำเร็จ และเกณฑ์คนอื่นๆเข้าร่วมทำจนสำเร็จและบรรลุผลที่ชัดเจนเป็นรูปธรรม</li>
+    </ul>
+  </div>
+
+  <div class="result-header" style="color:#22c55e;">
+    🟢🔵 🌙 Introvert 
+    <br>Green + Blue + Introvert Personality
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเขียวน้ำเงิน แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Control ผู้ควบคุม</div><br>
+    <div style="color:#666; font-size:14px;">A person who is responsible</div>
+    <ul>
+      <li>• ยึดถือความจริง เน้นการปฏิบัติ จริงจัง เงียบขรึม ใส่ใจในความมั่นคงปลอดภัย</li>
+      <li>• ละเอียดถี่ถ้วน รับผิดชอบ ไว้วางใจได้ มีพลังสมาธิจดจ่อในการทำงาน เป็นระบบ และทำงานหนัก จนกว่าจะบรรลุเป้าหมาย</li>
+      <li>• ทำงานได้สำเร็จทุกอย่างเมื่อตกลงใจที่จะทำมัน จะมีความสุขมากเมื่อทุกอย่างอยู่ในระเบียบ มีประสิทธิภาพและคาดการณ์ได้</li>
+      <li>• จดจำคำพูดของคนอื่นได้อย่างแม่นยำอย่างน่าประหลาดใจ</li> 
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+"Green + Yellow + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#06b6d4;">
+    🟢🟡 🌟 Extrovert  
+    <br>
+	A☆2 GREEN YELLOW Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢 พรสวรรค์ของคนสีเขียว</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักทำ – Systematic</div>
+    <div style="color:#666; font-size:14px;">(46% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ เป็นระบบ</div>
+    <ul>
+      <li>• ชอบระบบขั้นการบังคับบัญชา กฎ และระเบียบ เคารพสายการบังคับบัญชา</li>
+      <li>• ให้ความสำคัญกับประเพณีนิยม และแนวปฏิบัติที่ถ่ายทอดกันมา</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ เป็นไปได้จริง</div>
+    <ul>
+      <li>• ให้ความสำคัญกับขั้นตอนการปฏิบัติ สิ่งที่เคยทำมา</li>
+      <li>• มีประสิทธิภาพมากในการกำหนดรายละเอียด วางแผนการทำงานขั้นต่อไป</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความรับผิดชอบ</div>
+    <ul>
+      <li>• ให้ความสำคัญภาระหน้าที่ ระมัดระวังกับสิ่งที่ควรทำ มีจรรยาบรรณในการทำงานเป็นเยี่ยม</li>
+      <li>• ติดตามทำงานจนสำเร็จ และเกณฑ์คนอื่นๆเข้าร่วมทำจนสำเร็จและบรรลุผลที่ชัดเจนเป็นรูปธรรม</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢🟡 จุดเด่นของคนสีเขียวเหลือง 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเขียวเหลือง แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Helper ผู้ช่วยเหลือ</div>
+    <div style="color:#666; font-size:14px;">A person who contributes to the fulfillment of a need or furtherance of an effort or purpose.</div>
+
+    <ul>
+      <li>• มีไมตรีจิต เป็นที่รัก รับผิดชอบต่อหน้าที่และงาน</li>
+      <li>• ชอบความมีประสิทธิภาพ แม่นยำ คาดการณ์ได้ ชอบธรรมเนียมปฏิบัติ</li>
+      <li>• และมีสติสัมปชัญญะรับผิดชอบ และความรับผิดชอบต่อสังคม ความมั่นคงปลอดภัย</li>
+      <li>• ให้ความสำคัญกับความต้องการของคนอื่นมากกว่าตัวเอง ชอบบริการช่วยเหลือผู้อื่น</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+"Green + Yellow + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#06b6d4;">
+    🟢🟡 🌙 Introvert  
+    <br>
+	A☆2 GREEN YELLOW Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢 พรสวรรค์ของคนสีเขียว</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักทำ – Systematic</div>
+    <div style="color:#666; font-size:14px;">(46% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ เป็นระบบ</div>
+    <ul>
+      <li>• ชอบระบบขั้นการบังคับบัญชา กฎ และระเบียบ เคารพสายการบังคับบัญชา</li>
+      <li>• ให้ความสำคัญกับประเพณีนิยม และแนวปฏิบัติที่ถ่ายทอดกันมา</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ เป็นไปได้จริง</div>
+    <ul>
+      <li>• ให้ความสำคัญกับขั้นตอนการปฏิบัติ สิ่งที่เคยทำมา</li>
+      <li>• มีประสิทธิภาพมากในการกำหนดรายละเอียด วางแผนการทำงานขั้นต่อไป</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความรับผิดชอบ</div>
+    <ul>
+      <li>• ให้ความสำคัญภาระหน้าที่ ระมัดระวังกับสิ่งที่ควรทำ มีจรรยาบรรณในการทำงานเป็นเยี่ยม</li>
+      <li>• ติดตามทำงานจนสำเร็จ และเกณฑ์คนอื่นๆเข้าร่วมทำจนสำเร็จและบรรลุผลที่ชัดเจนเป็นรูปธรรม</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟢🟡 จุดเด่นของคนสีเขียวเหลือง 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเขียวเหลือง แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Developer นักพัฒนา</div>
+    <div style="color:#666; font-size:14px;">Helping someone grow up to be an accepted member of the community</div>
+
+    <ul>
+      <li>• เงียบ อบอุ่น สุภาพ ใจดี</li>
+      <li>• มีทักษะดีในการดำเนินงานตามแผนจนสำเร็จ ให้ความสำคัญกับธรรมเนียมปฏิบัติ</li>
+      <li>• มีสติรับผิดชอบ ชอบความมั่นคงปลอดภัย</li>
+      <li>• ชอบบริการช่วยเหลือผู้อื่น สามารถสังเกตและรับรู้ความรู้สึกของผู้อื่นได้ดี ทุ่มเทให้กับสวัสดิภาพของคนอื่นมากกว่าความต้องการของตัวเอง</li> 
+    </ul>
+
+
+  </div>	
+
+</div>
+`,
+
+
+"Red + Blue + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ff0000";">
+    🔴🔵 🌟 Extrovert  
+    <br>
+	A♠1 RED BLUE Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴 พรสวรรค์ของคนสีแดง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักลุย – Tactic</div>
+    <div style="color:#666; font-size:14px;">(27% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ฉับไว</div>
+    <ul>
+      <li>• ชอบสถานการณ์เฉพาะหน้า มากกว่าการฝึกฝนไว้สำหรับเหตุการณ์ในอนาคต ชอบภาคปฏิบัติ</li>
+      <li>• ชอบความหลากหลายและชอบทดลองของใหม่</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ รักอิสระ</div>
+    <ul>
+      <li>• ต้องการทำตามแรงบันดาลใจ ตามความเชื่อของตัวเอง มากกว่าคำตัดสินจากคนอื่น หนักแน่นและกล้าหาญ</li>
+      <li>• ชอบทำให้งานสนุกและมีบรรยากาศของเพื่อน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ไหวพริบ</div>
+    <ul>
+      <li>• จัดการกับสถานการณ์ฉุกเฉินได้สำเร็จดีกว่าสิ่งอื่นๆ</li>
+      <li>• ชอบความตื่นเต้นในงานที่หลากหลายและคาดการณ์ไม่ได้</li>
+      <li>• เก่งในการแสดงท่าทาง</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴🔵 จุดเด่นของคนสีแดงน้ำเงิน 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีแดงน้ำเงิน แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Adventurer นักผจญภัย</div>
+    <div style="color:#666; font-size:14px;">A person who enjoys taking risks.</div>
+
+    <ul>
+      <li>• เป็นมิตร ปรับตัวง่าย มุ่งการปฏิบัติ พลังเหลือเฟือ มีอารมณ์ขัน และมองโลกในแง่ดี</li>
+      <li>• เป็นนักผจญภัย อยู่ในโลกของการเคลื่อนไหว ตรงไปข้างหน้า กล้าเสี่ยง กล้าลุย</li>
+      <li>• ไม่ค่อยให้ความสำคัญกับการไตร่ตรองหรือทฤษฎี มองสถานการณ์ตามความเป็นจริง</li>
+      <li>• ตัดสินใจได้อย่างรวดเร็วว่าจะใครควรทำ ลงมือทำจนสำเร็จ แล้วจึงเริ่มทำสิ่งอื่นๆต่อไป</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+"Red + Blue + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ff0000";">
+    🔴🔵 🌙 Introvert  
+    <br>
+	A♠1 RED BLUE Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴 พรสวรรค์ของคนสีแดง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักลุย – Tactic</div>
+    <div style="color:#666; font-size:14px;">(27% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ฉับไว</div>
+    <ul>
+      <li>• ชอบสถานการณ์เฉพาะหน้า มากกว่าการฝึกฝนไว้สำหรับเหตุการณ์ในอนาคต ชอบภาคปฏิบัติ</li>
+      <li>• ชอบความหลากหลายและชอบทดลองของใหม่</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ รักอิสระ</div>
+    <ul>
+      <li>• ต้องการทำตามแรงบันดาลใจ ตามความเชื่อของตัวเอง มากกว่าคำตัดสินจากคนอื่น หนักแน่นและกล้าหาญ</li>
+      <li>• ชอบทำให้งานสนุกและมีบรรยากาศของเพื่อน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ไหวพริบ</div>
+    <ul>
+      <li>• จัดการกับสถานการณ์ฉุกเฉินได้สำเร็จดีกว่าสิ่งอื่นๆ</li>
+      <li>• ชอบความตื่นเต้นในงานที่หลากหลายและคาดการณ์ไม่ได้</li>
+      <li>• เก่งในการแสดงท่าทาง</li>
+    </ul>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">🔴🔵 จุดเด่นของคนสีแดงน้ำเงิน 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีแดงน้ำเงิน แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Pragmatist นายช่าง</div>
+    <div style="color:#666; font-size:14px;">A person who takes a practical approach to problems.</div>
+
+    <ul>
+      <li>• เก่งในการแก้ปัญหาจากปฏิบัติและการวิเคราะห์เชิงเหตุผล มีแรงขับที่ต้องการรู้ว่าสิ่งต่างๆทำงานอย่างไร<br> 
+	ไม่สนใจในทฤษฎีหรือแนวคิดนอกตรรกะ มองเห็นประโยชน์ในการนำมาใช้</li>
+      <li>• ชอบแยกองค์ประกอบออกเป็นส่วนย่อยๆ แล้วสังเกตว่ามันทำงานอย่างไร</li>
+      <li>• ซื่อสัตย์ต่อเพื่อนร่วมงานและค่านิยมของระบบ แต่ไม่ใส่ใจกับกฎข้อบังคับและระเบียบจนเกินไป เมื่อเข้าสู่กระบวนการทำงานให้สำเร็จ</li>
+    </ul>
+
+
+  </div>	
+
+</div>
+`,
+
+"Red + Yellow + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ff0000";">
+    🔴🟡 🌟 Extrovert  
+    <br>
+	A♠2 RED YELLOW Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴 พรสวรรค์ของคนสีแดง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักลุย – Tactic</div>
+    <div style="color:#666; font-size:14px;">(27% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ฉับไว</div>
+    <ul>
+      <li>• ชอบสถานการณ์เฉพาะหน้า มากกว่าการฝึกฝนไว้สำหรับเหตุการณ์ในอนาคต ชอบภาคปฏิบัติ</li>
+      <li>• ชอบความหลากหลายและชอบทดลองของใหม่</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ รักอิสระ</div>
+    <ul>
+      <li>• ต้องการทำตามแรงบันดาลใจ ตามความเชื่อของตัวเอง มากกว่าคำตัดสินจากคนอื่น หนักแน่นและกล้าหาญ</li>
+      <li>• ชอบทำให้งานสนุกและมีบรรยากาศของเพื่อน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ไหวพริบ</div>
+    <ul>
+      <li>• จัดการกับสถานการณ์ฉุกเฉินได้สำเร็จดีกว่าสิ่งอื่นๆ</li>
+      <li>• ชอบความตื่นเต้นในงานที่หลากหลายและคาดการณ์ไม่ได้</li>
+      <li>• เก่งในการแสดงท่าทาง</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴🟡 จุดเด่นของคนสีแดงเหลือง 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีแดงเหลือง แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Entertainer ผู้สร้างความบันเทิง</div>
+    <div style="color:#666; font-size:14px;">A person who tries to please or amuse.</div>
+
+    <ul>
+      <li>• เต็มไปด้วยชีวิตชีวาและพลัง รักสนุก</li>
+      <li>• มีความสนใจหลากหลาย และมีเพื่อนมาก สนุกในการเข้าสังคม ปรับตัวง่าย ชอบที่ได้เป็นจุดศูนย์รวมของความสนใจ</li>
+      <li>• ชอบความตื่นเต้นเร้าใจและสร้างสีสันให้กับชีวิต ใช้ชีวิตสบายๆ และชอบเหตุการณ์ที่ไม่คาดฝัน<br> 
+	แต่งตัวนำสมัย มีความสุขในสิ่งดีๆในชีวิต กิน ดื่ม และเฉลิมฉลอง</li>
+      <li>• ชีวิตคือการปาร์ตี้ และการผจญภัย</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+"Red + Yellow + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ff0000";">
+    🔴🟡 🌙 Introvert  
+    <br>
+	A♠2 RED YELLOW Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔴 พรสวรรค์ของคนสีแดง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักลุย – Tactic</div>
+    <div style="color:#666; font-size:14px;">(27% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ฉับไว</div>
+    <ul>
+      <li>• ชอบสถานการณ์เฉพาะหน้า มากกว่าการฝึกฝนไว้สำหรับเหตุการณ์ในอนาคต ชอบภาคปฏิบัติ</li>
+      <li>• ชอบความหลากหลายและชอบทดลองของใหม่</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ รักอิสระ</div>
+    <ul>
+      <li>• ต้องการทำตามแรงบันดาลใจ ตามความเชื่อของตัวเอง มากกว่าคำตัดสินจากคนอื่น หนักแน่นและกล้าหาญ</li>
+      <li>• ชอบทำให้งานสนุกและมีบรรยากาศของเพื่อน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ไหวพริบ</div>
+    <ul>
+      <li>• จัดการกับสถานการณ์ฉุกเฉินได้สำเร็จดีกว่าสิ่งอื่นๆ</li>
+      <li>• ชอบความตื่นเต้นในงานที่หลากหลายและคาดการณ์ไม่ได้</li>
+      <li>• เก่งในการแสดงท่าทาง</li>
+    </ul>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">🔴🟡 จุดเด่นของคนสีแดงเหลือง 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีแดงเหลือง แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Creator ผู้สร้างสรรค์</div>
+    <div style="color:#666; font-size:14px;">A person whose creative work shows sensitivity and imagination.</div>
+
+    <ul>
+      <li>• อบอุ่น มีมารยาท เงียบ จริงจัง ความรู้สึกไว และใจดี</li>
+      <li>• อ่อนไหวมากกับมนุษย์หรือสัตว์</li>
+      <li>• ไม่ชอบความขัดแย้งและไม่ชอบทำอะไรที่อาจจะทำให้เกิดข้อขัดแย้ง</li>
+      <li>• เป็นคนซื่อสัตย์และมีจิตจะ ชอบที่จะเริ่มต้นสิ่งใหม่ๆและสร้างสรรค์ สนุกกับปัจจุบันขณะ</li>
+    </ul>
+
+
+  </div>	
+
+</div>
+`,
+
+
+"Blue + Green + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#3b82f6";">
+    🔵🟢 🌟 Extrovert  
+    <br>
+	B1 ★ BLUE GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵 พรสวรรค์ของคนสีน้ำเงิน</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักคิด – Strategic</div>
+    <div style="color:#666; font-size:14px;">(10% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ สะสมสติปัญญา</div>
+    <ul>
+      <li>• ปรารถนาความรู้ แสวงหาความปราดเปรื่อง มีความกระหายที่จะเข้าใจ</li>
+      <li>• มีแรงขับดันเพื่อสร้างสมรรถนะ ความสามารถ ทักษะ และความชาญฉลาด</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ชอบความสมบูรณ์แบบ</div>
+    <ul>
+      <li>• ต้องการควบคุมและมีอำนาจเหนือสิ่งต่างๆ (ที่ไม่ใช่เหนือผู้คน)</li>
+      <li>• ชอบวิเคราะห์ตนเองไม่วางใจในจุดอ่อนของตน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ พัฒนาแนวคิด</div>
+    <ul>
+      <li>• สร้างระบบ พัฒนาแบบจำลอง และศึกษาแนวคิด</li>
+      <li>• มักจะมุ่งความสนใจไปยังอนาคต รักที่จะทำสิ่งต่างๆ ให้ดียิ่งๆขึ้น ไม่ค่อยยอมรับความคิดดั้งเดิม</li>
+      <li>• ใช้คำพูดที่สั้นได้ใจความ กระชับ มีเหตุผล และตรงประเด็น</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵🟢 จุดเด่นของคนสีน้ำเงินเขียว 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีน้ำเงินเขียว แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Leader ผู้เข้าเชิงกลยุทธ์</div>
+    <div style="color:#666; font-size:14px;">A person who rules, guides, or inspires others.</div>
+
+    <ul>
+      <li>• คล่องแคล่ว มีความสามารถ กล้าพูด กล้าทำ</li>
+      <li>• มีแรงผลักดันที่จะนำ</li>
+      <li>• มีความสามารถโดดเด่นในการทำความเข้าใจกับปัญหาที่ยากขององค์กร</li>
+      <li>• ฉลาดหลักแหลมและมีความรอบรู้ดี เก่งในการพูดในที่ชุมชน</li>
+      <li>• ให้ความสำคัญกับความรู้ความสามารถ มักไม่อดทนต่อความไม่มีประสิทธิภาพและไร้ระเบียบ</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+"Blue + Green + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#3b82f6";">
+    🔵🟢 🌙 Introvert  
+    <br>
+	B1 ★ BLUE GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵 พรสวรรค์ของคนสีน้ำเงิน</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักคิด – Strategic</div>
+    <div style="color:#666; font-size:14px;">(10% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ สะสมสติปัญญา</div>
+    <ul>
+      <li>• ปรารถนาความรู้ แสวงหาความปราดเปรื่อง มีความกระหายที่จะเข้าใจ</li>
+      <li>• มีแรงขับดันเพื่อสร้างสมรรถนะ ความสามารถ ทักษะ และความชาญฉลาด</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ชอบความสมบูรณ์แบบ</div>
+    <ul>
+      <li>• ต้องการควบคุมและมีอำนาจเหนือสิ่งต่างๆ (ที่ไม่ใช่เหนือผู้คน)</li>
+      <li>• ชอบวิเคราะห์ตนเองไม่วางใจในจุดอ่อนของตน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ พัฒนาแนวคิด</div>
+    <ul>
+      <li>• สร้างระบบ พัฒนาแบบจำลอง และศึกษาแนวคิด</li>
+      <li>• มักจะมุ่งความสนใจไปยังอนาคต รักที่จะทำสิ่งต่างๆ ให้ดียิ่งๆขึ้น ไม่ค่อยยอมรับความคิดดั้งเดิม</li>
+      <li>• ใช้คำพูดที่สั้นได้ใจความ กระชับ มีเหตุผล และตรงประเด็น</li>
+    </ul>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">🔵🟢 จุดเด่นของคนสีน้ำเงินเขียว 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีน้ำเงินเขียวง แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Intellectual นักคิด</div>
+    <div style="color:#666; font-size:14px;">A person who has a highly developed intellect.</div>
+
+    <ul>
+      <li>• มีเป้าหมายชัดเจน เงียบขรึม เป็นตัวของตัวเอง</li>
+      <li>• สร้างสรรค์ เป็นนักคิด ชอบวิเคราะห์</li>
+      <li>• โดดเด่นในการทำให้ทฤษฎีเป็นแผนงานที่นำไปสู่การปฏิบัติได้จริง</li>
+      <li>• ให้คุณค่ากับความรู้ ความสามารถ</li>
+      <li>• มีแรงขับมาจากการตระหนักของตนเอง มีความคิดกว้างไกล ผลงานมีมาตรฐานสูง<br> 
+เป็นผู้นำโดยธรรมชาติ แต่ก็สามารถเป็นผู้ตามได้ถ้าเขาเชื่อถือในตัวผู้นำคนนั้น</li>
+    </ul>
+  </div>	
+
+</div>
+`,
+
+
+"Blue + Red + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#3b82f6";">
+    🔵🔴 🌟 Extrovert  
+    <br>
+	B1 ♠ BLUE RED Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵 พรสวรรค์ของคนสีน้ำเงิน</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักคิด – Strategic</div>
+    <div style="color:#666; font-size:14px;">(10% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ สะสมสติปัญญา</div>
+    <ul>
+      <li>• ปรารถนาความรู้ แสวงหาความปราดเปรื่อง มีความกระหายที่จะเข้าใจ</li>
+      <li>• มีแรงขับดันเพื่อสร้างสมรรถนะ ความสามารถ ทักษะ และความชาญฉลาด</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ชอบความสมบูรณ์แบบ</div>
+    <ul>
+      <li>• ต้องการควบคุมและมีอำนาจเหนือสิ่งต่างๆ (ที่ไม่ใช่เหนือผู้คน)</li>
+      <li>• ชอบวิเคราะห์ตนเองไม่วางใจในจุดอ่อนของตน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ พัฒนาแนวคิด</div>
+    <ul>
+      <li>• สร้างระบบ พัฒนาแบบจำลอง และศึกษาแนวคิด</li>
+      <li>• มักจะมุ่งความสนใจไปยังอนาคต รักที่จะทำสิ่งต่างๆ ให้ดียิ่งๆขึ้น ไม่ค่อยยอมรับความคิดดั้งเดิม</li>
+      <li>• ใช้คำพูดที่สั้นได้ใจความ กระชับ มีเหตุผล และตรงประเด็น</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵🔴 จุดเด่นของคนสีน้ำเงินแดง 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีน้ำเงินแดง แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Innovator นักนวัตกรรม</div>
+    <div style="color:#666; font-size:14px;">Someone who helps to open up a new line of research or technology or art.</div>
+
+    <ul>
+      <li>• ว่องไว ฉลาด ช่างสงสัย เก่งหลายอย่าง คิดวิเคราะห์ สร้างสรรค์</li>
+      <li>• เป็นตัวของตัวเอง กล้าพูดกล้าแสดงออก โต้แย้ง วางแผน ชอบแก้ปัญหา และการท้าทาย ไม่ชอบงานจำเจ</li>
+      <li>• มีลักษณะโดดเด่นจากสีต่างๆ เพราะมีทั้งความเอาจริงเอาจังและอารมณ์ขัน มีการพูดที่แสดงถึงทั้งเหตุผลและอารมณ์ความรู้สึก</li>
+      <li>• โดดเด่นในการเข้าใจแนวคิดและประยุกต์ใช้หลักเหตุผลในการแก้ไขปัญหา</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+
+"Blue + Red + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#3b82f6";">
+    🔵🔴 🌙 Introvert  
+    <br>
+	B1 ★ BLUE GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔵 พรสวรรค์ของคนสีน้ำเงิน</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักคิด – Strategic</div>
+    <div style="color:#666; font-size:14px;">(10% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ สะสมสติปัญญา</div>
+    <ul>
+      <li>• ปรารถนาความรู้ แสวงหาความปราดเปรื่อง มีความกระหายที่จะเข้าใจ</li>
+      <li>• มีแรงขับดันเพื่อสร้างสมรรถนะ ความสามารถ ทักษะ และความชาญฉลาด</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ชอบความสมบูรณ์แบบ</div>
+    <ul>
+      <li>• ต้องการควบคุมและมีอำนาจเหนือสิ่งต่างๆ (ที่ไม่ใช่เหนือผู้คน)</li>
+      <li>• ชอบวิเคราะห์ตนเองไม่วางใจในจุดอ่อนของตน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ พัฒนาแนวคิด</div>
+    <ul>
+      <li>• สร้างระบบ พัฒนาแบบจำลอง และศึกษาแนวคิด</li>
+      <li>• มักจะมุ่งความสนใจไปยังอนาคต รักที่จะทำสิ่งต่างๆ ให้ดียิ่งๆขึ้น ไม่ค่อยยอมรับความคิดดั้งเดิม</li>
+      <li>• ใช้คำพูดที่สั้นได้ใจความ กระชับ มีเหตุผล และตรงประเด็น</li>
+    </ul>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">🔵🔴 จุดเด่นของคนสีน้ำเงินแดง 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีน้ำเงินแดง แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Wizard ผู้เชี่ยวชาญ</div>
+    <div style="color:#666; font-size:14px;">Someone who is brilliantly skilled in any field.</div>
+
+    <ul>
+      <li>• ตัดสินใจด้วยเหตุผล จริงจัง มีความคิดสร้างสรรค์ มักตื่นเต้นอย่างมากกับแนวคิดและวิทยาการ</li>
+      <li>• โดดเด่นในการทำทฤษฎีให้กลายเป็นเรื่องที่เข้าใจได้ชัดเจน</li>
+      <li>• ให้คุณค่าอย่างยิ่งกับความรู้ ความสามารถ และตรรกะ</li>
+      <li>• เงียบขรึมและสงวนท่าที ยากที่จะทำความรู้จักอย่างลึกซึ้ง</li>
+      <li>• เชื่อถือในสิทธิส่วนบุคคล จึงไม่มีความสนใจที่จะชี้นำหรือกำหนดใคร</li>
+    </ul>
+
+
+  </div>	
+
+</div>
+`,
+
+
+"Yellow + Green + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ca8a04";">
+    🟡🟢 🌟 Extrovert  
+    <br>
+	B2 ★ YELLOW GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡 พรสวรรค์ของคนสีเหลือง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักบุญ – Humanistic</div>
+    <div style="color:#666; font-size:14px;">(17% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ความเห็นอกเห็นใจ</div>
+    <ul>
+      <li>• มีมนุษยธรรม</li>
+      <li>• ต้องการสิ่งแวดล้อมที่ให้การสนับสนุนและให้ความเสมอภาคและสร้างโอกาสที่ดีให้กับชีวิตของผู้คน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความคิดสร้างสรรค์</div>
+    <ul>
+      <li>• เป็นนักสร้างสรรค์ที่มีเอกลักษณ์เฉพาะตัว</div>
+      <li>• เก่งในการใช้ภาษาทั้งพูดและเขียนและการแสดงความคิดเห็น</div>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ การสร้างแรงดลใจ</div>
+    <ul>
+      <li>• สามารถและเข้าใจวิธีการสร้างแรงดลใจให้คนอื่น</li>
+      <li>• สามารถสร้างอิทธิพลและดึงเอาส่วนที่ดีของคนออกมาได้ จึงมีบารมีที่พร้อมจะนำพาผู้คนไปสู่จุดประสงค์ของชีวิต</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡🟢 จุดเด่นของคนสีเหลืองเขียว 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเหลืองเขียว แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Coach พี่เลี้ยง</div>
+    <div style="color:#666; font-size:14px;">A person who gives private instruction.</div>
+
+    <ul>
+      <li>• ชอบสังคม มีมิตร อบอุ่น ความรู้สึกไว เห็นอกเห็นใจ สามารถโน้มน้าวใจ จงรักภักดี</li>
+      <li>• มีทักษะเรื่องคนโดดเด่น มีพรสวรรค์ในการคาดการณ์แนวโน้มในอนาคต</li>
+      <li>• ให้ความสนใจความเป็นรายบุคคล เข้าใจและดูแลคน และมีพรสวรรค์ในการดึงเอาส่วนที่ดีที่สุดของคนออกมาได้</li>
+      <li>• ให้ความรัก สนับสนุน และให้โอกาสดีกับคนอื่น สนับสนุน และให้กำลังใจคน สร้างสิ่งดีๆให้เกิดขึ้นสำหรับผู้อื่น</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+"Yellow + Green + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ca8a04";">
+    🟡🟢 🌙 Introvert  
+    <br>
+	B2 ★ YELLOW GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡 พรสวรรค์ของคนสีเหลือง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักบุญ – Humanistic</div>
+    <div style="color:#666; font-size:14px;">(17% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ความเห็นอกเห็นใจ</div>
+    <ul>
+      <li>• มีมนุษยธรรม</li>
+      <li>• ต้องการสิ่งแวดล้อมที่ให้การสนับสนุนและให้ความเสมอภาคและสร้างโอกาสที่ดีให้กับชีวิตของผู้คน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความคิดสร้างสรรค์</div>
+    <ul>
+      <li>• เป็นนักสร้างสรรค์ที่มีเอกลักษณ์เฉพาะตัว</div>
+      <li>• เก่งในการใช้ภาษาทั้งพูดและเขียนและการแสดงความคิดเห็น</div>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ การสร้างแรงดลใจ</div>
+    <ul>
+      <li>• สามารถและเข้าใจวิธีการสร้างแรงดลใจให้คนอื่น</li>
+      <li>• สามารถสร้างอิทธิพลและดึงเอาส่วนที่ดีของคนออกมาได้ จึงมีบารมีที่พร้อมจะนำพาผู้คนไปสู่จุดประสงค์ของชีวิต</li>
+    </ul>
+  </div>
+
+
+
+  <div class="section">
+    <div class="section-title">🟡🟢 จุดเด่นของคนสีเหลืองเขียว 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเหลืองเขียว แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Guardian ผู้พิทักษ์</div>
+    <div style="color:#666; font-size:14px;">A person who looks after, protects, or defends someone or something.</div>
+
+    <ul>
+      <li>• สามารถคาดการณ์ล่วงหน้า</li>
+      <li>• มีไหวพริบดี ชัดเจน</li>
+      <li>• เห็นอกเห็นใจ เอาใจใส่ ใจกว้าง</li>
+      <li>• เป็นผู้ที่มีความสามารถในการหยั่งรู้สูง</li>
+      <li>• มีรสนิยมและความคิดสร้างสรรค์</li>
+      <li>• มองเห็นทั้งความหมายที่ซ่อนเร้นและความเป็นจริง</li>
+    </ul>
+
+
+  </div>	
+
+</div>
+`,
+
+"Yellow + Red + Extrovert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ca8a04";">
+    🟡🔴 🌟 Extrovert  
+    <br>
+	B2 ♠ YELLOW RED Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡 พรสวรรค์ของคนสีเหลือง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักบุญ – Humanistic</div>
+    <div style="color:#666; font-size:14px;">(17% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ความเห็นอกเห็นใจ</div>
+    <ul>
+      <li>• มีมนุษยธรรม</li>
+      <li>• ต้องการสิ่งแวดล้อมที่ให้การสนับสนุนและให้ความเสมอภาคและสร้างโอกาสที่ดีให้กับชีวิตของผู้คน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความคิดสร้างสรรค์</div>
+    <ul>
+      <li>• เป็นนักสร้างสรรค์ที่มีเอกลักษณ์เฉพาะตัว</div>
+      <li>• เก่งในการใช้ภาษาทั้งพูดและเขียนและการแสดงความคิดเห็น</div>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ การสร้างแรงดลใจ</div>
+    <ul>
+      <li>• สามารถและเข้าใจวิธีการสร้างแรงดลใจให้คนอื่น</li>
+      <li>• สามารถสร้างอิทธิพลและดึงเอาส่วนที่ดีของคนออกมาได้ จึงมีบารมีที่พร้อมจะนำพาผู้คนไปสู่จุดประสงค์ของชีวิต</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡🔴 จุดเด่นของคนสีเหลืองแดง 🌟 Extrovert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเหลืองแดง แบบ Extrovert 🌟</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Visionary ผู้มีจินตนาการ</div>
+    <div style="color:#666; font-size:14px;">A person given to fanciful speculations and enthusiasms with little regard for what is actually possible.</div>
+
+    <ul>
+      <li>• อบอุ่น กระตือรือร้น มีอุดมคติ มีความคิดสร้างสรรค์ และมีจิตวิญญาณอิสระ</li>
+      <li>• มักรู้สึกเหมือนถูกบังคับให้ทำตามมาตรฐานการปฏิบัติที่ถูกกำหนดโดยคนอื่น</li>
+      <li>• มักเปลี่ยนงานมากกว่าคนอื่นๆ ไม่ใช่เพราะไม่มีเป้าหมายที่ชัดเจน แต่เป็นเพราะมีพรสวรรค์ อยากรู้อยากเห็น และยืดหยุ่น</li>
+    </ul>
+
+  </div>	
+
+</div>
+`,
+
+
+"Yellow + Green + Introvert": `
+<div class="result-card">
+
+  <div class="result-header" style="color:#ca8a04";">
+    🟡🔴 🌙 Introvert  
+    <br>
+	B2 ★ YELLOW GREEN Personality
+  </div>
+
+  <div class="section">
+    <div class="section-title">🟡 พรสวรรค์ของคนสีเหลือง</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👉 คุณคือ นักบุญ – Humanistic</div>
+    <div style="color:#666; font-size:14px;">(17% of population)</div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">✔ ความเห็นอกเห็นใจ</div>
+    <ul>
+      <li>• มีมนุษยธรรม</li>
+      <li>• ต้องการสิ่งแวดล้อมที่ให้การสนับสนุนและให้ความเสมอภาคและสร้างโอกาสที่ดีให้กับชีวิตของผู้คน</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ ความคิดสร้างสรรค์</div>
+    <ul>
+      <li>• เป็นนักสร้างสรรค์ที่มีเอกลักษณ์เฉพาะตัว</div>
+      <li>• เก่งในการใช้ภาษาทั้งพูดและเขียนและการแสดงความคิดเห็น</div>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✔ การสร้างแรงดลใจ</div>
+    <ul>
+      <li>• สามารถและเข้าใจวิธีการสร้างแรงดลใจให้คนอื่น</li>
+      <li>• สามารถสร้างอิทธิพลและดึงเอาส่วนที่ดีของคนออกมาได้ จึงมีบารมีที่พร้อมจะนำพาผู้คนไปสู่จุดประสงค์ของชีวิต</li>
+    </ul>
+  </div>
+
+
+
+  <div class="section">
+    <div class="section-title">🟡🔴 จุดเด่นของคนสีเหลืองแดง 🌙 Introvert</div>
+  </div>
+
+<div class="section">
+    <div style="color:#666; font-size:14px;">ลักษณะเฉพาะของกลุ่มคนสีเหลืองแดง แบบ Introvert 🌙</div>
+</div>
+
+<div class="section">
+    <div class="section-title">🔥Idealist ผู้มีอุดมการณ์</div>
+    <div style="color:#666; font-size:14px;">Someone guided more by ideals than by practical considerations.</div>
+
+    <ul>
+      <li>• เงียบสงบ สุภาพ มีไมตรีจิต อ่อนโยน สุขุม</li>
+      <li>• มีแรงผลักดันในการเขียนอย่างเอาจริงเอาจังมากกว่าคนอื่นๆ</li>
+      <li>• มุ่งความสนใจในการสร้างโลกให้ดีขึ้น เป้าหมายแรกคือการค้นหาความหมายของชีวิต<br>
+	จุดมุ่งหมายของชีวิต จะช่วยเหลือเพื่อนมนุษย์ให้ดีที่สุดได้อย่างไร</li>
+      <li>• ยึดมั่นในอุดมการณ์ และความสมบูรณ์แบบ ผลักดันตัวเองอย่างหนักเพื่อให้บรรลุเป้าหมายที่ได้วางไว้สำหรับตนเอง</li>
+    </ul>
+
+
+  </div>	
+
+</div>
+`
+
+
+
+
+
+};
+
+return map[r] || `
+<div class="result-box">
+<div class="section">
+<div class="title">✨ ผลลัพธ์ของคุณ</div>
+<ul>
+<li>คุณมีบุคลิกเฉพาะตัวที่ผสมผสานได้อย่างน่าสนใจ</li>
+<li>สามารถพัฒนาได้หลายทิศทาง</li>
+</ul>
+</div>
+</div>
+`;
+}
+
+function toggleInfo(){
+ const box = document.querySelector(".info-box");
+ box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+</script>
+
+</body>
+</html>
